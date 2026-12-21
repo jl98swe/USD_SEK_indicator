@@ -1,0 +1,1 @@
+# USD_SEK_indicator
