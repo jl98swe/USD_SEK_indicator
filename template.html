@@ -1,0 +1,58 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USD/SEK · Vändningsindikator</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:24px;color:#143244;background:#f3f6f7;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}header{background:#123343;color:white;padding:25px;border-radius:15px}p,h1,h2,h3{margin:0 0 10px}h1{font-size:clamp(23px,4vw,36px);letter-spacing:-.8px}h2{font-size:21px}h3{font-size:16px}small,.hint{color:#465f6a;font-size:14px}header small{color:#c1e6e2}section,button{background:white;border:1px solid #d4dfe3;border-radius:13px;padding:18px;margin:12px 0}button{font:inherit;cursor:pointer;text-align:left;color:inherit;margin:0}button:hover{background:#e8f4f2}button[aria-pressed=true]{border:2px solid #006c63;background:#def2ed;padding:17px}nav,.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}strong{font-size:24px;display:block}button b{display:block;color:#00554c}.grid div{border-left:3px solid #63a99c;padding-left:13px}.scroll{overflow-x:auto}svg{display:block;width:100%;min-width:685px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;border-bottom:1px solid #e1eaec;padding:8px;white-space:nowrap}td:first-child,th:first-child{text-align:left}tr:hover,.main{background:#e4f4ef}summary{cursor:pointer;font-weight:bold;margin:10px 0}a{color:#006860}select{font:inherit;border:1px solid #b5c3c6;border-radius:6px;padding:4px}#notice{color:#873a0d}#notice:not(:empty){background:#fff0df;padding:12px;margin:12px 0}#title{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap}#quote{font-size:30px}.amber{color:#a75300}.green{color:#007361}
+@media(max-width:650px){body{padding:10px;font-size:15px}section,header{padding:13px}nav{grid-template-columns:1fr;gap:6px}button,button[aria-pressed=true]{padding:9px 12px}button b{display:inline;float:right}.grid{gap:4px}.grid div{padding-left:6px}strong{font-size:19px}small,.hint{font-size:13px}}
+</style>
+<header><div id="title"><h1>USD/SEK · Vändningsindikator</h1><b id="quote"></b></div><small id="date"></small></header>
+<div id="notice"></div><nav id="nav" aria-label="Prognoshorisont"></nav>
+<main id="view" aria-live="polite"></main>
+<section><h2>Metod och källor</h2>
+<p>Varje modell söker en rörelse mot den tidigare trenden. En räntevändning ger bevakning. Tidig varning kräver dessutom att det breda dollarindexet eller EUR/SEK ger stöd. Kursbekräftelse kräver att både USD/SEK och den amerikanska tvåårsräntan ändrar riktning. Villkoren kan uppfyllas samma vecka och visas då som kursbekräftelse.</p>
+<details><summary>Hur räknas träffar och falsklarm?</summary>
+<p>För varje vecka använder modellen bara historik fram till föregående veckas sista gemensamma handelsdag. Fredagen anger veckoslut. En rörelse upp i EUR/SEK betyder svagare krona. Jämförelserna med 3 mån, 10 år och BIS använder minst fem veckors förändring och månadsdata med 75 dagars fördröjning från månadens första dag. Det är reviderade serier med antagen publiceringsfördröjning.</p>
+<p>En topp är högsta veckokursen i ett symmetriskt fönster lika långt åt båda håll som varningstiden. En botten är motsvarande lägsta kurs. Rörelsen fram till extrempunkten och den största efterföljande motrörelsen måste nå valda gränser. Denna information används enbart som facit. Vid lika hög eller låg kurs väljs första veckan i fönstret.</p>
+<p>Första uppfyllda villkoret ger en signal. Samma riktning spärras därefter under varningsfönstret om ingen motsatt signal kommer. En signal matchas med högst en senare vändning i rätt riktning. Outvecklade perioder vid testets slut räknas bort. Kolumnen Rätt håll använder alla signaler med observerad slutkurs och kan därför ha ett annat antal. Samma händelse kan synas på flera horisonter. Testet är kronologiskt med fasta regler och överlappande utfall. Det är varken ett oberoende prognostest eller en avkastningsberäkning.</p></details>
+<p id="source" class="hint"></p><a href="https://fred.stlouisfed.org/series/DEXSDUS">Fed via FRED</a> · <a href="https://fred.stlouisfed.org/series/NBSEBIS">BIS</a> · <a href="https://www.riksbank.se/sv/statistik/rantor-och-valutakurser/">Riksbanken</a> · <a href="https://fred.stlouisfed.org/series/IR3TIB01SEM156N">OECD</a> <span id="download"></span></section>
+<script>
+const data=##DATA##;
+const w=data.weeks, last=w.at(-1), el=id=>document.getElementById(id), num=(x,n=2)=>x==null?'–':x.toFixed(n).replace('.',','), signed=x=>(x>0?'+':'')+num(x)+' %';
+let selected=1,span=104;
+el('quote').textContent=num(last.fx,4)+' kr';
+el('date').textContent='Marknadsdata t.o.m. '+last.obs+'  ·  Bedömningsdatum '+data.date+'  ·  Veckodata sedan 2021';
+if(Date.now()-Date.parse(last.obs)>16*86400000)data.messages.unshift('Uppgifterna är äldre än 16 dagar. Läs som historik.');
+el('notice').textContent=data.messages.join(' ');
+el('source').textContent='Senaste månad i rådata '+(data.last['monthly.csv']||'saknas')+'. Svenska statsräntor t.o.m. '+(data.last['sweden.csv']||'ej hämtade')+'.';
+if(location.protocol.startsWith('http'))el('download').innerHTML=' · <a href="historik.csv">Hämta historik</a>';
+function draw(j){
+ selected=j;
+ el('nav').innerHTML=data.results.map((a,i)=>'<button aria-pressed="'+(i===j)+'" onclick="draw('+i+')">'+a.config[0]+' · '+a.config[4]+' veckor <b>'+a.now.state+'</b></button>').join('');
+ const a=data.results[j],r=a.now,[label,trend,fast,lead,h,limit,target]=a.config,m=a.stats[3], hit=m.matches.length, start=Math.max(0,w.length-span), vals=w.slice(start).map(v=>v.fx),lo=Math.floor(Math.min(...vals)*2)/2,hi=Math.ceil(Math.max(...vals)*2)/2;
+ const X=i=>54+885*(i-start)/(vals.length-1),Y=y=>260-220*(y-lo)/(hi-lo),date=i=>w[i]?.date||data.date;
+ let chart='';
+ for(let v=lo;v<=hi;v+=.5)chart+='<path d="M50 '+Y(v)+' H943" stroke="#dce6e9"/><text x="6" y="'+(Y(v)+4)+'">'+num(v,1)+'</text>';
+ for(let i=start;i<w.length;i+=Math.ceil(vals.length/7))chart+='<text x="'+X(i)+'" y="295" text-anchor="middle">'+date(i).slice(0,7)+'</text>';
+ chart+='<polyline stroke="#195678" stroke-width="2.6" fill="none" points="'+vals.map((v,i)=>X(i+start)+','+Y(v)).join(' ')+'"/>';
+ for(let [i,s] of a.events)if(i>=start)chart+='<circle cx="'+X(i)+'" cy="'+Y(w[i].fx)+'" r="5" fill="#08786b"><title>Facit '+date(i)+'</title></circle>';
+ for(let [i,s] of m.alerts)if(i>=start&&i<w.length)chart+='<text x="'+X(i)+'" y="'+(Y(w[i].fx)+5+19*s)+'" text-anchor="middle" fill="#a75300" font-size="17">'+(s>0?'▲':'▼')+'<title>'+date(i)+' • USD '+(s>0?'upp':'ned')+'</title></text>';
+ for(let i=start;i<w.length;i++)chart+='<circle cx="'+X(i)+'" cy="'+Y(w[i].fx)+'" r="5" fill="transparent"><title>'+w[i].obs+' • '+num(w[i].fx,4)+' kr</title></circle>';
+ let prev=w.at(-1-fast),usd=100*(prev.euro/last.euro-1);
+ let rows=a.stats.map((q,i)=>'<tr class="'+(i==3?'main':'')+'"><td>'+q.name+'</td><td>'+(q.coverage?q.matches.length+' / '+q.n:'Saknas')+'</td><td>'+(q.coverage?q.n-q.matches.length:'–')+'</td><td>'+num(q.median,1)+'</td><td>'+(q.count?q.correct+' / '+q.count:'–')+'</td><td>'+(q.avg==null?'–':signed(q.avg))+'</td></tr>').join('');
+ let events=a.events.slice().reverse().map(([k,s])=>{let b=m.matches.find(v=>v[1]===k);return '<tr><td>'+date(k)+'</td><td>'+(s>0?'Botten':'Topp')+'</td><td>'+num(w[k].fx)+'</td><td>'+(b?date(b[0]):'Missad')+'</td><td>'+(b?k-b[0]:'–')+'</td></tr>'}).join('');
+ el('view').innerHTML=`
+ <section><h2>${label} sikt · ${r.state}</h2><p>Under ${trend} veckor ändrades USD/SEK med ${signed(r.prior)} före det senaste mätfönstret. ${r.active?'Modellen bevakar en '+(r.side>0?'uppgång':'nedgång')+' för dollarn.':'Trendkravet är inte uppfyllt.'}</p>
+ <div class="grid"><div><small>USA 2 år</small><strong>${num(r.bp,0)} bp</strong></div><div><small>Brett USD-index</small><strong>${signed(r.us)}</strong></div><div><small>EUR/SEK</small><strong>${signed(r.se)}</strong></div></div>
+ <p class="hint">Förändring under ${fast} v. En baspunkt är 0,01 procentenhet. ${last.gap!=null?'USA minus Sverige, 2 år, är '+num(last.gap)+' procentenheter.':''}</p>
+ <p>USD/SEK ändrades med ${signed(r.trend)}. Under samma tid ändrades dollarns värde i euro med ${signed(usd)} och eurons värde i kronor med ${signed(r.se)}. De två förändringsfaktorerna multipliceras.</p></section>
+ <section><label>Visa <select onchange="span=+this.value;draw(selected)">${[52,104,9999].map(n=>'<option value="'+n+'" '+(n==span?'selected':'')+'>'+(n===9999?'Sedan 2021':n+' veckor')+'</option>').join('')}</select></label>
+ <div class="scroll"><svg viewBox="0 0 980 310" role="img" aria-label="USD i kronor, varningar och vändpunkter" font-size="14">${chart}</svg></div>
+ <small><b class="amber">▲ ▼</b> Varning för stigande eller fallande dollar &nbsp; <b class="green">●</b> Vändpunkt fastställd i efterhand</small></section>
+ <section><h2>Hur tidigt kom varningen?</h2>
+ <div class="grid"><div><small>Fångade vändningar</small><strong>${hit} av ${a.events.length}</strong></div><div><small>Falsklarm</small><strong>${m.n-hit} av ${m.n}</strong></div><div><small>Median vid träff</small><strong>${num(m.median,1)} v</strong></div></div>
+ <p>Tidigare rörelse minst ${limit} % under ${trend} veckor. Varningen ska komma 1–${lead} veckor före extrempunkten. Därefter krävs minst ${target} % motrörelse inom ${h} veckor.</p>
+ <div class="scroll"><table><thead><tr><th>Faktor</th><th>Träff / larm</th><th>Falsklarm</th><th>Median v</th><th>Rätt håll</th><th>Snitt</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="hint">Rätt håll och snitt avser kursrörelsen efter ${h} veckor från signalen. Positivt snitt betyder rörelse i signalens riktning. Få träffar ger en osäker median.</p>
+ <details open><summary>Vändpunkter sedan 2021</summary><div class="scroll"><table><thead><tr><th>Veckoslut</th><th>Typ</th><th>Kurs</th><th>Tidig varning</th><th>Veckor före</th></tr></thead><tbody>${events}</tbody></table></div></details></section>`;
+}
+draw(1);
+</script></html>

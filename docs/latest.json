@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-18",
+  "last": {
+    "date": "2026-12-11",
+    "obs": "2026-12-11",
+    "fx": 10.455,
+    "eur": 11.280945,
+    "usd": 125.1602,
+    "rate": 4.74,
+    "euro": 1.079,
+    "short": 1.9979099999999999,
+    "long": 1.7976400000000003,
+    "bis": 1.044177941779418
+  },
+  "signals": [
+    {
+      "i": 310,
+      "side": -1,
+      "active": true,
+      "prior": 4.881999777262536,
+      "flags": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        null,
+        false,
+        false,
+        false
+      ],
+      "state": "Räntebevakning",
+      "trend": 0.9238075931771617,
+      "us": 0.4583061774214858,
+      "se": 0.44902536024180595,
+      "bp": -4.999999999999982
+    },
+    {
+      "i": 310,
+      "side": -1,
+      "active": true,
+      "prior": 7.906416434187147,
+      "flags": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        null,
+        false,
+        false,
+        false
+      ],
+      "state": "Ingen varning",
+      "trend": 2.3855690698630916,
+      "us": 1.26410017006775,
+      "se": 0.6047072455898972,
+      "bp": 11.000000000000032
+    },
+    {
+      "i": 310,
+      "side": -1,
+      "active": true,
+      "prior": 6.970722313492117,
+      "flags": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        null,
+        false,
+        false,
+        false
+      ],
+      "state": "Ingen varning",
+      "trend": 6.336452400325454,
+      "us": 2.872299154403546,
+      "se": 2.7833307712542776,
+      "bp": 18.00000000000006
+    }
+  ]
+}
